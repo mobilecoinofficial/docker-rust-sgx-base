@@ -1,7 +1,7 @@
 # Copyright (c) 2022 to 2024 MobileCoin Inc.
 # hadolint global ignore=DL3008, DL3015
 
-FROM ubuntu:noble-20241118.1
+FROM ubuntu:noble-20261120.1
 ARG TARGETARCH
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
