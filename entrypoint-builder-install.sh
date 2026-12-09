@@ -66,7 +66,22 @@ then
         CARGO_HOME="${REPO_PATH}/.mob/cargo"
         export CARGO_HOME
 
-        chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${REPO_PATH}/.mob"
+        chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${REPO_PATH}/.mob/cargo"
+    fi
+
+    # (mob) Copy RUSTUP_HOME if it doesn't exist in the working dir
+    if [[ -d "${REPO_PATH}" ]]
+    then
+        echo_err "-- Set up .mob directory for rustup"
+        mkdir -p "${REPO_PATH}/.mob"
+        if [[ ! -d "${REPO_PATH}/.mob/rustup" ]]
+        then
+            cp -r "${RUSTUP_HOME}" "${REPO_PATH}/.mob/rustup"
+        fi
+        RUSTUP_HOME="${REPO_PATH}/.mob/rustup"
+        export RUSTUP_HOME
+
+        chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${REPO_PATH}/.mob/rustup"
     fi
 
     echo_err "-- Setup user .bashrc"
@@ -98,16 +113,6 @@ then
     echo_err "-- Set permissions for build tools."
     # (mob) fix permissions for gopath
     chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${GOPATH}"
-
-    # (mob) fix permissions so rustup can be run by the user
-    chown "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${RUSTUP_HOME}"
-    chown "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${RUSTUP_HOME}/settings.toml"
-    chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${RUSTUP_HOME}/tmp"
-    chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${RUSTUP_HOME}/downloads"
-    chown -R "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${RUSTUP_HOME}/update-hashes"
-    # just change the directory so we can add new toolchains
-    # recusrsive on this dir takes a looong time.
-    chown "${EXTERNAL_USER}:${EXTERNAL_GROUP}" "${RUSTUP_HOME}/toolchains"
 
     # (mob) will mount your .ssh keys into the container at /var/tmp/user/.ssh by default.
     # We can't directly mount to /home, or useradd won't setup the home directory.
